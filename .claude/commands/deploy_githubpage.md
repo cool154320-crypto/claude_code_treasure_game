@@ -1,52 +1,56 @@
-Deploy this project to GitHub Pages. Follow these steps exactly:
+Deploy the current project to GitHub Pages. Follow these steps carefully:
 
-## Pre-flight checks
-1. Read `package.json` to confirm `gh-pages` is in devDependencies
-2. Read `vite.config.ts` to confirm the `base` path matches the target repo name (e.g. `base: '/REPO_NAME/'`)
-3. Run `git config --global user.name` to get the GitHub username
-4. Derive the GitHub Pages URL: `https://USERNAME.github.io/REPO_NAME/`
+## Step 0 — Create the GitHub repository (first time only)
+If the remote repository does not yet exist on GitHub:
+1. Go to https://github.com/new
+2. Set **Repository name** to match the repo name in `package.json` / `vite.config.ts` base (e.g. `claude_code_treasure_game`)
+3. Set visibility to **Public**
+4. Leave all init options (README, .gitignore, license) **unchecked** — push an existing repo
+5. Click **Create repository**
+6. Confirm the remote is set: `git remote -v` should show the correct `origin` URL
 
-## Deployment steps
+## Step 1 — Verify prerequisites
+- Confirm `gh-pages` is listed in devDependencies in `package.json`. If missing, run `npm install --save-dev gh-pages`.
+- Confirm `vite.config.ts` has a `base` field set to `/<repo-name>/` (e.g. `base: '/claude_code_treasure_game/'`). If missing, add it.
+- Confirm the `package.json` scripts contain a `predeploy` and `deploy` entry. If missing, add them (see Step 2).
 
-### Step 1 — Add deploy scripts to package.json
-Add these two scripts to the `scripts` section of `package.json`:
+## Step 2 — Add deploy scripts to package.json (if not present)
+Edit `package.json` so the `scripts` block includes:
 ```json
 "predeploy": "npm run build",
 "deploy": "gh-pages -d build"
 ```
 
-### Step 2 — Initialize git repo (if needed)
+## Step 3 — Install dependencies
+Run:
 ```bash
-git init
-git add .
-git commit -m "Initial commit"
+npm install
 ```
 
-### Step 3 — Create GitHub repo and push
-Use the GitHub CLI (`gh`) or git remote commands:
-```bash
-gh repo create REPO_NAME --public --source=. --remote=origin --push
-```
-Or manually:
-```bash
-git remote add origin https://github.com/USERNAME/REPO_NAME.git
-git branch -M main
-git push -u origin main
-```
-
-### Step 4 — Deploy to GitHub Pages
+## Step 4 — Build & deploy
+Run:
 ```bash
 npm run deploy
 ```
-This builds the project and pushes the `build/` folder to the `gh-pages` branch.
+This will:
+1. Automatically run `npm run build` (predeploy) to produce the `build/` directory.
+2. Push the `build/` directory to the `gh-pages` branch on the `origin` remote.
 
-### Step 5 — Enable GitHub Pages in repo settings
-If the `gh-pages` branch isn't auto-detected, go to:
-`https://github.com/USERNAME/REPO_NAME/settings/pages`
-Set Source → Deploy from branch → `gh-pages` → `/ (root)`
+## Step 5 — Enable GitHub Pages (first time only)
+If GitHub Pages has never been enabled for this repo:
+1. Go to the GitHub repo → **Settings** → **Pages**.
+2. Under **Source**, select **Deploy from a branch**.
+3. Choose the `gh-pages` branch and `/ (root)`.
+4. Click **Save**.
 
-### Step 6 — Report the URL
-After a successful deploy, report the live URL to the user:
-`https://USERNAME.github.io/REPO_NAME/`
+## Step 6 — Report the live URL
+After deployment succeeds, report the live URL in the format:
+```
+https://<github-username>.github.io/<repo-name>/
+```
+For this project: `https://cool154320-crypto.github.io/claude_code_treasure_game/`
 
-Note: GitHub Pages can take 1–2 minutes to propagate after the first deploy.
+## Notes
+- The `base` in `vite.config.ts` must exactly match `/<repo-name>/` or assets will 404.
+- The build output directory must match the `gh-pages -d` flag (this project uses `build`).
+- GitHub Pages can take 1–3 minutes to go live after the first deployment.
