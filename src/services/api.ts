@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:3001/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 // Save game score to backend for authenticated users - Input: score data and token, Output: void
 export const saveGameScore = async (
